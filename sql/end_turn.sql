@@ -57,7 +57,7 @@ BEGIN
     /*
     Update player1's tokens and change turn to false.
     */
-    SELECT id INTO player1_id FROM player 
+    SELECT id INTO STRICT player1_id FROM player
         WHERE game_id=updated_game_id AND turn=TRUE;
     UPDATE player SET tokens=tokens-ARRAY_LENGTH(clicked_letter_ids, 1),
         turn=FALSE WHERE id=player1_id
@@ -66,8 +66,10 @@ BEGIN
     /*
     Change player2's turn to true.
     */
-    SELECT id INTO player2_id FROM player
-        WHERE game_id=updated_game_id AND turn=FALSE;
+    SELECT id INTO STRICT player2_id FROM player
+        WHERE game_id=updated_game_id
+        AND id != player1_id;
+
     UPDATE player SET turn=TRUE WHERE id=player2_id;
 
     /*
